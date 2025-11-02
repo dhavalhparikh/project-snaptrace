@@ -70,13 +70,19 @@ python3 snaptrace_analyzer/main.py stats \
     --data test_app/profiling_data.bin \
     --metadata test_app/metadata.json
 
-# Generate visualizations
+# Generate static PNG visualizations
 python3 snaptrace_analyzer/main.py visualize \
     --data test_app/profiling_data.bin \
     --metadata test_app/metadata.json \
     --output test_app/visualizations/
 
-# Generate HTML report
+# Generate interactive Plotly dashboard
+python3 snaptrace_analyzer/main.py interactive \
+    --data test_app/profiling_data.bin \
+    --metadata test_app/metadata.json \
+    --output test_app/interactive_charts/
+
+# Generate comprehensive HTML report
 python3 snaptrace_analyzer/main.py analyze \
     --data test_app/profiling_data.bin \
     --metadata test_app/metadata.json \
@@ -85,11 +91,19 @@ python3 snaptrace_analyzer/main.py analyze \
 
 ### 3. View Results
 
+**Static Visualizations (PNG):**
 - **statistics.png**: Event counts, durations, totals
 - **timeline.png**: Gantt chart of execution
 - **cpu_utilization.png**: CPU activity over time
 - **distribution.png**: Duration histograms
-- **report.html**: Complete HTML report
+
+**Interactive Visualizations (HTML):**
+- **dashboard.html**: Main dashboard with links to all charts
+- **interactive_timeline.html**: Zoomable/pannable Gantt chart
+- **interactive_statistics.html**: Synchronized 4-panel dashboard
+- **interactive_cpu_utilization.html**: Time-series with range slider
+- **interactive_distribution.html**: Histogram toggle and zoom
+- **report.html**: Comprehensive HTML report with embedded stats
 
 ## Project Structure
 
@@ -117,8 +131,13 @@ snaptrace/
 │   └── profiling_data.bin             # Generated profiling data
 │
 ├── examples/                          # Example configurations
-│   ├── stm32_example/                 # STM32 example
-│   └── posix_example/                 # POSIX example
+│   ├── README.md                      # Examples documentation
+│   ├── stm32_example/                 # STM32 FreeRTOS example
+│   │   ├── snaptrace_config.h        # Configuration for STM32F4
+│   │   └── metadata.json             # Metadata mapping
+│   └── posix_example/                 # POSIX multi-threaded example
+│       ├── snaptrace_config.h        # Configuration for Linux
+│       └── metadata.json             # Metadata mapping
 │
 ├── PROFILER_DESIGN.md                 # Complete design specification
 ├── README.md                          # This file
@@ -214,6 +233,63 @@ metadata.json ────> Enrichment        |
                    Stats    Visualizations   Report
 ```
 
+## Interactive Visualizations
+
+SnapTrace includes **interactive Plotly-based visualizations** with rich features:
+
+### Interactive Dashboard Features
+
+- **🔍 Zoom**: Drag to create zoom box, scroll wheel, or box select
+- **✋ Pan**: Shift+drag to pan across data
+- **👁️ Toggle Series**: Click legend items to show/hide events
+- **⟲ Reset**: Double-click to reset zoom and pan
+- **💾 Download**: Camera icon to save individual charts as PNG
+- **📊 Hover**: Move mouse for detailed values and statistics
+
+### Interactive Chart Types
+
+1. **Interactive Timeline (Gantt Chart)**
+   - Zoomable event timeline
+   - Hover for event details (duration, ID, name)
+   - Zoom into specific time ranges
+   - Color-coded by event type
+
+2. **Statistics Dashboard (4-panel)**
+   - Event counts
+   - Average durations
+   - Min/max duration ranges
+   - Total execution time
+   - All synchronized - zoom one, affects all
+
+3. **CPU Utilization Graph**
+   - Time-series plot with range slider
+   - Select specific time windows
+   - Visualize system load patterns
+
+4. **Duration Distribution Histograms**
+   - Toggle individual event distributions
+   - Identify outliers and jitter
+   - Compare event duration patterns
+
+### Usage
+
+```bash
+# Generate interactive HTML dashboard
+python3 snaptrace_analyzer/main.py interactive \
+    --data profiling_data.bin \
+    --metadata metadata.json \
+    --output ./charts/
+
+# Open dashboard.html in web browser
+open ./charts/dashboard.html
+```
+
+All interactive charts support standard Plotly controls:
+- Box select, lasso select, zoom, pan, reset
+- Hover tooltips with full event details
+- Legend toggling and double-click isolation
+- Camera button for PNG export
+
 ## Design Principles
 
 1. **Zero overhead when disabled**: Macros expand to no-ops
@@ -223,9 +299,26 @@ metadata.json ────> Enrichment        |
 5. **Portable**: Callbacks for time and transport abstraction
 6. **Single-core**: Simple design, extensible to multi-core
 
+## Examples & Porting
+
+The `examples/` directory contains ready-to-use configurations for different platforms:
+
+- **[examples/stm32_example/](examples/stm32_example/)**: STM32F4 with FreeRTOS
+  - DWT cycle counter for timestamps
+  - 8 ISR events, 7 tasks, 10 events
+  - Perfect for embedded systems
+
+- **[examples/posix_example/](examples/posix_example/)**: Linux/POSIX applications
+  - POSIX clock_gettime for timestamps
+  - 6 tasks, 3 signals, 7 events
+  - Great for multi-threaded profiling
+
+See [examples/README.md](examples/README.md) for detailed porting guide and usage instructions.
+
 ## Documentation
 
 - **[PROFILER_DESIGN.md](PROFILER_DESIGN.md)**: Complete system design
+- **[examples/README.md](examples/README.md)**: Porting guide and examples
 - **[snaptrace/README.md](snaptrace/README.md)**: Library API and porting guide
 - **[snaptrace_analyzer/README.md](snaptrace_analyzer/README.md)**: Analysis tool usage
 
@@ -233,10 +326,20 @@ metadata.json ────> Enrichment        |
 
 **Phase 1: Core Implementation - COMPLETE**
 - ✅ On-target C library with ping-pong buffering
-- ✅ Python analysis and visualization suite
+- ✅ Static PNG visualizations (matplotlib)
+- ✅ Interactive HTML dashboard (Plotly)
 - ✅ POSIX test application for validation
+- ✅ Platform examples (STM32, POSIX)
 - ✅ Comprehensive documentation
 - ✅ End-to-end workflow tested and working
+
+**Phase 2: Enhanced Analysis - IN PROGRESS**
+- ✅ Interactive zoom/pan/reset on all charts
+- ✅ Time-slice based analysis with range slider
+- ✅ Interactive timeline with event filtering
+- 🔄 Priority inversion detection (planned)
+- 🔄 Event correlation analysis (planned)
+- 🔄 Multi-core support (planned)
 
 ## License
 

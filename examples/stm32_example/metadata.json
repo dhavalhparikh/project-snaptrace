@@ -1,0 +1,44 @@
+{
+    "version": "1.0",
+    "description": "SnapTrace metadata for STM32F4 FreeRTOS application",
+    "platform": "STM32F4xx",
+    "rtos": "FreeRTOS",
+    "system_clock_hz": 168000000,
+    "cores": {
+        "0": {
+            "timestamp_frequency_hz": 168000000,
+            "timestamp_bits": 32,
+            "tasks": {
+                "0": "Task_Idle",
+                "1": "Task_High_Priority",
+                "2": "Task_Medium_Priority",
+                "3": "Task_Low_Priority",
+                "4": "Task_Sensor_Reader",
+                "5": "Task_Control_Loop",
+                "6": "Task_Communication"
+            },
+            "isrs": {
+                "0": "ISR_UART1",
+                "1": "ISR_UART2",
+                "2": "ISR_SPI1",
+                "3": "ISR_I2C1",
+                "4": "ISR_ADC",
+                "5": "ISR_DMA",
+                "6": "ISR_Timer1",
+                "7": "ISR_EXTI"
+            },
+            "events": {
+                "0": "Sensor_Read",
+                "1": "Sensor_Process",
+                "2": "UART_Transmit",
+                "3": "UART_Receive",
+                "4": "SPI_Transfer",
+                "5": "I2C_Read",
+                "6": "I2C_Write",
+                "7": "Control_Calc",
+                "8": "PWM_Update",
+                "9": "ADC_Convert"
+            }
+        }
+    }
+}

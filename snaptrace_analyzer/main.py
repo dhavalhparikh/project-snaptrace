@@ -10,6 +10,7 @@ from pathlib import Path
 from snaptrace_parser import parse_profiling_data
 from snaptrace_analyzer import SnapTraceAnalyzer
 from snaptrace_visualizer import SnapTraceVisualizer
+from snaptrace_interactive import InteractiveVisualizer
 
 
 def main():
@@ -141,6 +142,37 @@ def main():
         help='Timestamp width (default: 32)'
     )
 
+    # Interactive command
+    interactive_parser = subparsers.add_parser('interactive', help='Generate interactive Plotly visualizations')
+    interactive_parser.add_argument(
+        '--data', '-d',
+        required=True,
+        help='Path to profiling_data.bin'
+    )
+    interactive_parser.add_argument(
+        '--metadata', '-m',
+        required=True,
+        help='Path to metadata.json'
+    )
+    interactive_parser.add_argument(
+        '--output', '-o',
+        default='.',
+        help='Output directory for interactive charts (default: current directory)'
+    )
+    interactive_parser.add_argument(
+        '--timestamp-bits',
+        type=int,
+        default=32,
+        choices=[32, 64],
+        help='Timestamp width (default: 32)'
+    )
+    interactive_parser.add_argument(
+        '--time-slice',
+        type=int,
+        default=1000,
+        help='Time slice width in microseconds for CPU utilization (default: 1000)'
+    )
+
     args = parser.parse_args()
 
     if not args.command:
@@ -154,6 +186,8 @@ def main():
             return cmd_stats(args)
         elif args.command == 'visualize':
             return cmd_visualize(args)
+        elif args.command == 'interactive':
+            return cmd_interactive(args)
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
@@ -334,6 +368,49 @@ def generate_html_report(analyzer: SnapTraceAnalyzer, metadata: dict) -> str:
 </html>
 """
     return html
+
+
+def cmd_interactive(args):
+    """Execute interactive command"""
+    print(f"Loading data from {args.data}...")
+    events, metadata = parse_profiling_data(
+        args.data,
+        args.metadata,
+        timestamp_bits=args.timestamp_bits
+    )
+
+    analyzer = SnapTraceAnalyzer(events, metadata)
+
+    # Create output directory if needed
+    output_dir = Path(args.output)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    print(f"Generating interactive visualizations in {output_dir}/...")
+
+    # Generate interactive charts
+    import os
+    original_cwd = os.getcwd()
+    os.chdir(output_dir)
+
+    try:
+        InteractiveVisualizer.generate_interactive_dashboard(
+            analyzer,
+            output_file='dashboard.html',
+            time_slice_us=args.time_slice
+        )
+    finally:
+        os.chdir(original_cwd)
+
+    print(f"\nInteractive visualization complete!")
+    print(f"Open '{output_dir}/dashboard.html' in your web browser to explore the data.")
+    print(f"\nGenerated files:")
+    print(f"  - dashboard.html (main dashboard index)")
+    print(f"  - interactive_timeline.html (zoomable Gantt chart)")
+    print(f"  - interactive_statistics.html (synchronized charts)")
+    print(f"  - interactive_cpu_utilization.html (time-series with range slider)")
+    print(f"  - interactive_distribution.html (histograms)")
+
+    return 0
 
 
 if __name__ == '__main__':
