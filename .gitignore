@@ -1,5 +1,7 @@
 # Build artifacts and output
 build/
+test_app/build/
+snaptrace/build/
 *.o
 *.a
 *.so
@@ -7,12 +9,12 @@ build/
 *.elf
 *.hex
 *.pyc
-test_app/build/
 test_app/*.bin
 test_app/visualizations/
 test_app/interactive_charts/
 cmake-build-debug/
 cmake-build-release/
+cmake-build/
 CMakeFiles/
 CMakeCache.txt
 
@@ -22,7 +24,6 @@ __pycache__/
 *$py.class
 *.egg-info/
 dist/
-build/
 .venv/
 venv/
 
