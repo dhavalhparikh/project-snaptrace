@@ -1,0 +1,25 @@
+{
+    "version": "1.0",
+    "cores": {
+        "0": {
+            "timestamp_frequency_hz": 1000000000,
+            "timestamp_bits": 32,
+            "tasks": {
+                "0": "Task_Fast",
+                "1": "Task_Medium",
+                "2": "Task_Slow",
+                "3": "Task_Variable"
+            },
+            "isrs": {
+                "0": "ISR_Timer_Fast",
+                "1": "ISR_Timer_Medium",
+                "2": "ISR_Timer_Slow"
+            },
+            "events": {
+                "0": "SPI_Transfer",
+                "1": "I2C_Read",
+                "2": "Calculation"
+            }
+        }
+    }
+}
