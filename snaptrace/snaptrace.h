@@ -40,6 +40,31 @@ bool snaptrace_is_running(void);
  */
 uint32_t snaptrace_get_event_count(void);
 
+/**
+ * Process pending buffer transport (Option 2: ISR-Safe Deferred Transport)
+ *
+ * Call this periodically from a low-priority task to flush profiling buffers
+ * that filled and are waiting to be transported.
+ *
+ * This function is ISR-safe because log_event() never calls the transport
+ * callback directly. Instead, it just marks buffers as "pending", and this
+ * function handles the actual transport from task context (where blocking is OK).
+ *
+ * Recommended usage:
+ * - FreeRTOS: Call from a low-priority maintenance task every 100-200ms
+ * - Bare metal: Call from main loop periodically
+ * - POSIX: Call from a periodic timer or task
+ *
+ * Example (FreeRTOS):
+ *   void maintenance_task(void *pvParameters) {
+ *       while (1) {
+ *           snaptrace_transport_pending();
+ *           vTaskDelay(pdMS_TO_TICKS(100));
+ *       }
+ *   }
+ */
+void snaptrace_transport_pending(void);
+
 /* ============================================
    Low-level logging functions (use macros instead)
    ============================================ */

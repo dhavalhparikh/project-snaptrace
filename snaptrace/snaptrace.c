@@ -13,6 +13,11 @@
 /**
  * Internal state structure
  * Uses ping-pong buffering for data transfer without loss
+ *
+ * Design: Option 2 - Deferred Transport (ISR-safe)
+ * - ISR context: Just marks buffer as pending, returns quickly
+ * - Task context: Application calls snaptrace_transport_pending() to flush
+ * - No blocking in ISR context
  */
 typedef struct {
     snaptrace_event_t buffer_a[SNAPTRACE_RING_BUFFER_SIZE];
@@ -26,6 +31,11 @@ typedef struct {
 
     bool running;                       /* Profiling active */
     uint32_t event_count;               /* Total events logged */
+
+    /* Deferred transport fields (Option 2: ISR-safe) */
+    snaptrace_event_t* pending_buffer;  /* Buffer waiting to be transported */
+    uint32_t pending_size;              /* Size of pending buffer in bytes */
+    bool transport_pending;             /* Flag: pending data waiting to send */
 
     /* Callbacks */
     snaptrace_transport_fn transport;
@@ -61,6 +71,14 @@ static void log_event(snaptrace_type_t type, uint16_t id) {
 
     /* Check if active buffer is full */
     if (g_state.active_index >= SNAPTRACE_RING_BUFFER_SIZE) {
+        /* Check if previous buffer is still pending transport
+         * If so, we can't swap yet. Data will be lost (acceptable for profiling).
+         */
+        if (g_state.transport_pending) {
+            /* Previous buffer not yet transported. Skip this buffer swap. */
+            return;
+        }
+
         /* Swap buffers */
         if (g_state.active_buffer == g_state.buffer_a) {
             g_state.active_buffer = g_state.buffer_b;
@@ -70,12 +88,17 @@ static void log_event(snaptrace_type_t type, uint16_t id) {
             g_state.stream_buffer = g_state.buffer_b;
         }
 
-        /* Mark stream buffer as ready and call transport */
+        /* Mark buffer as pending for later transport (deferred)
+         * This is ISR-safe: no blocking, just set flags
+         */
+        g_state.pending_buffer = g_state.stream_buffer;
+        g_state.pending_size = g_state.active_index * sizeof(snaptrace_event_t);
+        g_state.transport_pending = true;
         g_state.stream_ready = true;
-        if (g_state.transport) {
-            size_t data_size = g_state.active_index * sizeof(snaptrace_event_t);
-            g_state.transport((const uint8_t*)g_state.stream_buffer, data_size);
-        }
+
+        /* IMPORTANT: Do NOT call transport here!
+         * Application will call snaptrace_transport_pending() from task context
+         */
 
         /* Reset active buffer index */
         g_state.active_index = 0;
@@ -120,10 +143,14 @@ void snaptrace_stop(void) {
 }
 
 void snaptrace_flush(void) {
+    /* Flush active buffer */
     if (g_state.active_index > 0 && g_state.transport) {
         size_t data_size = g_state.active_index * sizeof(snaptrace_event_t);
         g_state.transport((const uint8_t*)g_state.active_buffer, data_size);
     }
+
+    /* Also process any pending buffers from deferred transport */
+    snaptrace_transport_pending();
 }
 
 void snaptrace_reset(void) {
@@ -138,6 +165,29 @@ bool snaptrace_is_running(void) {
 
 uint32_t snaptrace_get_event_count(void) {
     return g_state.event_count;
+}
+
+/**
+ * Process pending buffer transport (Option 2: Deferred Transport)
+ *
+ * Call this periodically from a low-priority task to flush profiling buffers.
+ * Safe to block - this is never called from ISR context.
+ *
+ * Example (FreeRTOS):
+ *   void maintenance_task(void *pvParameters) {
+ *       while (1) {
+ *           snaptrace_transport_pending();
+ *           vTaskDelay(pdMS_TO_TICKS(100));
+ *       }
+ *   }
+ */
+void snaptrace_transport_pending(void) {
+    if (g_state.transport_pending && g_state.transport) {
+        /* Call transport callback - may block, but we're in task context */
+        g_state.transport((const uint8_t*)g_state.pending_buffer,
+                         g_state.pending_size);
+        g_state.transport_pending = false;
+    }
 }
 
 /* ============================================

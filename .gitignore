@@ -29,3 +29,8 @@ venv/
 *.csv
 *.png
 profiling_data.bin
+
+# Design documents (local analysis, not part of repo)
+BUFFER_OVERFLOW_DESIGN.md
+BUFFER_DESIGN_VISUAL.md
+OPTION_2_IMPLEMENTATION.md
