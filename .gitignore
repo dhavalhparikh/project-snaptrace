@@ -3,9 +3,14 @@
 *.a
 *.so
 *.out
+*.elf
+*.hex
+snaptrace/*.o
+snaptrace/*.a
 test_app/test_app
 test_app/*.bin
 test_app/visualizations/
+test_app/interactive_charts/
 
 # Python
 __pycache__/
