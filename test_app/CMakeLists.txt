@@ -34,8 +34,3 @@ add_executable(test_app ${SRCS})
 
 # Link libraries
 target_link_libraries(test_app PRIVATE Threads::Threads m)
-
-# Set output directory
-set_target_properties(test_app PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build
-)

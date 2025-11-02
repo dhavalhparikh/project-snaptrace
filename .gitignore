@@ -10,8 +10,6 @@ snaptrace/build/
 *.hex
 *.pyc
 test_app/*.bin
-test_app/visualizations/
-test_app/interactive_charts/
 cmake-build-debug/
 cmake-build-release/
 cmake-build/
@@ -34,11 +32,14 @@ venv/
 *.swo
 *~
 
-# Generated reports
-*.html
-*.csv
-*.png
+# Generated profiling data
 profiling_data.bin
+test_app/profiling_data.bin
+
+# Generated root-level analysis files (keep test_app/visualizations/ and test_app/interactive_charts/)
+/*.html
+/*.csv
+/*.png
 
 # Design documents (local analysis, not part of repo)
 BUFFER_OVERFLOW_DESIGN.md

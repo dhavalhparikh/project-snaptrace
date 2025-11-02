@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapTrace Interactive Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+        .chart-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .chart-section h2 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .chart-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .chart-link:hover {
+            background: #764ba2;
+        }
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .info strong {
+            color: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SnapTrace Interactive Dashboard</h1>
+            <p>Zoom, pan, and explore profiling data in real-time</p>
+        </div>
+
+        <div class="chart-section">
+            <h2>🎯 Interactive Features</h2>
+            <div class="info">
+                <strong>💡 Tips:</strong>
+                <ul>
+                    <li><strong>Zoom:</strong> Scroll wheel or drag to select area</li>
+                    <li><strong>Pan:</strong> Click and drag on the chart</li>
+                    <li><strong>Filter:</strong> Click legend items to show/hide events</li>
+                    <li><strong>Reset:</strong> Double-click to reset zoom</li>
+                    <li><strong>Hover:</strong> Move mouse over data for details</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>📊 Timeline Visualization</h2>
+            <p>Gantt chart showing event execution over time. Hover for details, zoom into specific time ranges.</p>
+            <a href="interactive_timeline.html" class="chart-link">📈 Open Interactive Timeline</a>
+        </div>
+
+        <div class="chart-section">
+            <h2>📉 Statistics Dashboard</h2>
+            <p>Four synchronized charts showing counts, durations, ranges, and totals. Zoom on any subplot.</p>
+            <a href="interactive_statistics.html" class="chart-link">📊 Open Statistics Dashboard</a>
+        </div>
+
+        <div class="chart-section">
+            <h2>⚡ CPU Utilization</h2>
+            <p>Time-series plot of CPU activity. Use the range slider to focus on specific time windows.</p>
+            <a href="interactive_cpu_utilization.html" class="chart-link">⚙️ Open CPU Utilization</a>
+        </div>
+
+        <div class="chart-section">
+            <h2>📋 Duration Distribution</h2>
+            <p>Histograms of event durations. Toggle events to compare distributions.</p>
+            <a href="interactive_distribution.html" class="chart-link">📌 Open Distribution</a>
+        </div>
+
+        <div class="chart-section">
+            <h2>ℹ️ About This Dashboard</h2>
+            <p>
+                This interactive dashboard is powered by <strong>Plotly</strong>, providing rich interactivity
+                including zooming, panning, filtering, and hover details. All visualizations support standard
+                Plotly interactions:
+            </p>
+            <ul>
+                <li>🔍 <strong>Zoom:</strong> Drag to create zoom box, or use scroll wheel</li>
+                <li>✋ <strong>Pan:</strong> Hold Shift and drag to pan</li>
+                <li>👁️ <strong>Toggle Series:</strong> Click legend items</li>
+                <li>⟲ <strong>Reset:</strong> Double-click plot area</li>
+                <li>💾 <strong>Download:</strong> Camera icon in top-right</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
