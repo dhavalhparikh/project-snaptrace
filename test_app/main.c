@@ -199,12 +199,43 @@ void dump_profiling_data(void) {
 }
 
 /* ============================================
+   Maintenance Thread (Option 2: Deferred Transport)
+   ============================================ */
+
+/**
+ * Maintenance thread that periodically flushes pending profiling buffers.
+ * This demonstrates Option 2 (Deferred Transport) design:
+ * - ISR simulators and tasks mark buffers as pending (fast)
+ * - This thread flushes them when called (slower, but in task context)
+ * - No blocking happens in ISR context
+ */
+void* maintenance_thread(void* arg) {
+    (void)arg;
+
+    while (running) {
+        /* Flush any pending profiling buffers (Option 2: ISR-safe) */
+        snaptrace_transport_pending();
+
+        /* Sleep 100ms before checking again */
+        usleep(100000);
+    }
+
+    /* Final flush when shutting down */
+    snaptrace_transport_pending();
+
+    return NULL;
+}
+
+/* ============================================
    Main
    ============================================ */
 
 int main(void) {
     printf("SnapTrace Test Application - POSIX Simulation\n");
     printf("==============================================\n\n");
+    printf("Design: Option 2 - Deferred Transport (ISR-Safe)\n");
+    printf("ISRs and tasks mark buffers as pending.\n");
+    printf("Maintenance thread flushes them periodically.\n\n");
 
     /* Initialize SnapTrace */
     snaptrace_config_t config = {
@@ -214,7 +245,7 @@ int main(void) {
     snaptrace_init(&config);
 
     /* Create task threads */
-    pthread_t threads[7];
+    pthread_t threads[8];  /* +1 for maintenance thread */
 
     printf("Starting profiling threads...\n");
     pthread_create(&threads[0], NULL, task_fast, NULL);
@@ -224,6 +255,10 @@ int main(void) {
     pthread_create(&threads[4], NULL, isr_fast_simulator, NULL);
     pthread_create(&threads[5], NULL, isr_medium_simulator, NULL);
     pthread_create(&threads[6], NULL, isr_slow_simulator, NULL);
+
+    /* Create maintenance thread (low priority equivalent in POSIX) */
+    printf("Starting maintenance thread for deferred transport...\n");
+    pthread_create(&threads[7], NULL, maintenance_thread, NULL);
 
     /* Start profiling */
     snaptrace_start();
@@ -241,6 +276,9 @@ int main(void) {
     for (int i = 4; i < 7; i++) {
         pthread_join(threads[i], NULL);
     }
+
+    /* Wait for maintenance thread to finish final flush */
+    pthread_join(threads[7], NULL);
 
     /* Stop and flush profiling */
     snaptrace_stop();
