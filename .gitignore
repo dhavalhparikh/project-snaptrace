@@ -1,0 +1,31 @@
+# Build artifacts
+*.o
+*.a
+*.so
+*.out
+test_app/test_app
+test_app/*.bin
+test_app/visualizations/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Generated reports
+*.html
+*.csv
+*.png
+profiling_data.bin
