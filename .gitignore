@@ -1,16 +1,20 @@
-# Build artifacts
+# Build artifacts and output
+build/
 *.o
 *.a
 *.so
 *.out
 *.elf
 *.hex
-snaptrace/*.o
-snaptrace/*.a
-test_app/test_app
+*.pyc
+test_app/build/
 test_app/*.bin
 test_app/visualizations/
 test_app/interactive_charts/
+cmake-build-debug/
+cmake-build-release/
+CMakeFiles/
+CMakeCache.txt
 
 # Python
 __pycache__/
