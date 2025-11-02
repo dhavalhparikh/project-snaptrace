@@ -1,8 +1,14 @@
 #include "snaptrace.h"
 #include <string.h>
 
-/* Include user configuration */
-#include "snaptrace_config.h"
+/* Include user configuration - defined elsewhere or via compiler flags */
+#ifndef SNAPTRACE_RING_BUFFER_SIZE
+#define SNAPTRACE_RING_BUFFER_SIZE (16 * 1024)
+#endif
+
+#ifndef SNAPTRACE_CORE_ID
+#define SNAPTRACE_CORE_ID 0
+#endif
 
 /**
  * Internal state structure

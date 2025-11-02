@@ -1,5 +1,6 @@
 CC := gcc
-CFLAGS := -Wall -Wextra -O2 -pthread -std=c99 -I..
+CFLAGS := -Wall -Wextra -O2 -pthread -std=c99 -D_POSIX_C_SOURCE=200809L
+CFLAGS += -DSNAPTRACE_ENABLED -DSNAPTRACE_CORE_ID=0 -DSNAPTRACE_RING_BUFFER_SIZE=16384
 LDFLAGS := -pthread -lm
 
 TARGET := test_app

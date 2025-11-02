@@ -11,6 +11,7 @@
 #include <math.h>
 #include <sys/time.h>
 
+#include "snaptrace_config.h"
 #include "../snaptrace/snaptrace.h"
 
 /* ============================================
